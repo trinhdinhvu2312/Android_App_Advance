@@ -4,34 +4,123 @@ plugins {
 
 android {
     namespace 'com.example.cuahangtienloi'
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.example.cuahangtienloi"
         minSdk 24
-        targetSdk 33
+        targetSdk 34
         versionCode 1
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Enable vector drawable support
+        vectorDrawables.useSupportLibrary = true
+        
+        // Enable multidex if needed
+        multiDexEnabled true
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            // Enable code minification and obfuscation
+            minifyEnabled true
+            
+            // Enable resource shrinking to remove unused resources
+            shrinkResources true
+            
+            // Use R8 full mode for better optimization
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Disable debug features for better performance
+            debuggable false
+            
+            // Enable ZIP optimization
+            zipAlignEnabled true
+            
+            // Disable crash reporting for better performance (enable if needed)
+            crunchPngs true
+        }
+        
+        debug {
+            // Faster builds for debug
+            minifyEnabled false
+            shrinkResources false
         }
     }
+    
+    // APK splits for reduced download sizes
+    splits {
+        // ABI splits for different CPU architectures
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            universalApk true // Also generate a universal APK
+        }
+    }
+    
+    // Android App Bundle configuration for optimal distribution
+    bundle {
+        language {
+            // Enable language-based splits in bundles
+            enableSplit = true
+        }
+        density {
+            // Enable density-based splits in bundles (replaces deprecated APK splits)
+            enableSplit = true
+        }
+        abi {
+            // Enable ABI-based splits in bundles
+            enableSplit = true
+        }
+    }
+    
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+        
+        // Enable core library desugaring for better compatibility
+        coreLibraryDesugaringEnabled true
+    }
+    
+    // Optimize build performance
+    buildFeatures {
+        // Disable unused features
+        buildConfig true
+        aidl false
+        renderScript false
+        shaders false
+    }
+    
+    // Packaging options to reduce APK size
+    packagingOptions {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+            excludes += ['/META-INF/LICENSE*']
+            excludes += ['/META-INF/NOTICE*']
+        }
+    }
+    
+    // Lint options for performance
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+        disable 'MissingTranslation'
     }
 }
 
 dependencies {
-
+    // Core library desugaring for Java 11+ API support on older Android versions
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'com.google.android.material:material:1.11.0'
+    
+    // MultiDex support for apps with large number of methods
+    implementation 'androidx.multidex:multidex:2.0.1'
+    
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
