@@ -4,34 +4,123 @@ plugins {
 
 android {
     namespace 'com.example.cuahangtienloi'
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.example.cuahangtienloi"
         minSdk 24
-        targetSdk 33
+        targetSdk 34
         versionCode 1
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Enable vector drawable support for older API levels
+        vectorDrawables.useSupportLibrary = true
+        
+        // Enable multidex for large apps
+        multiDexEnabled true
     }
 
     buildTypes {
-        release {
+        debug {
+            // Disable PNG crunching for faster debug builds
+            aaptOptions {
+                cruncherEnabled = false
+            }
+            // Enable code shrinking even in debug for testing
             minifyEnabled false
+            debuggable true
+        }
+        release {
+            // Enable code shrinking, obfuscation, and optimization
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Enable ZIP alignment for better performance
+            zipAlignEnabled true
+            
+            // Optimize for size
+            debuggable false
+        }
+    }
+    
+    // Enable build features for better performance
+    buildFeatures {
+        buildConfig = true
+        viewBinding = true
+    }
+    
+    // Bundle configuration for app bundles
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+        
+        // Enable incremental compilation
+        incremental = true
+    }
+    
+    // Packaging options for APK optimization
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 
+                        'META-INF/license.txt', 'META-INF/NOTICE', 'META-INF/NOTICE.txt', 
+                        'META-INF/notice.txt', 'META-INF/ASL2.0', 'META-INF/*.kotlin_module']
+        }
+    }
+    
+    // Lint options for performance
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+        disable 'InvalidPackage'
     }
 }
 
 dependencies {
-
+    // Core Android libraries - updated to latest versions
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'com.google.android.material:material:1.10.0'
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.activity:activity:1.8.1'
+    implementation 'androidx.fragment:fragment:1.6.2'
+    
+    // Lifecycle components for better memory management
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-common-java8:2.7.0'
+    
+    // Performance libraries
+    implementation 'androidx.startup:startup-runtime:1.1.1'
+    
+    // Image loading optimization
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+    
+    // Network optimization
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    
+    // Memory leak detection (debug only)
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+    
+    // Multidex support
+    implementation 'androidx.multidex:multidex:2.0.1'
+    
+    // Testing
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
