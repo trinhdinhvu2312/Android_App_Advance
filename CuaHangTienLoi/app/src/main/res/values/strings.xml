@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">CuaHangTienLoi</string>
+    <string name="welcome_message">Welcome to CuaHangTienLoi!</string>
+    <string name="button_text">Click Me</string>
 </resources>
