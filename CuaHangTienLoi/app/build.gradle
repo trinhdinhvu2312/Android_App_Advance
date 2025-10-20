@@ -14,12 +14,44 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Limit packaged locales to reduce resources size
+        resConfigs 'en', 'vi'
+        // Prefer vector drawables to reduce density resources
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    // Generate smaller APKs by splitting per ABI and screen density
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk false
+        }
+        density {
+            enable true
+            exclude 'ldpi'
+        }
+    }
+    // Exclude unnecessary META-INF files from the final APK
+    packagingOptions {
+        resources {
+            excludes += [
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/*.kotlin_module"
+            ]
         }
     }
     compileOptions {
