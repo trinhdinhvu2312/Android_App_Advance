@@ -14,12 +14,41 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Limit packaged locales to reduce APK size
+        resConfigs "en", "vi"
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            // Enable R8 code shrinking and resource shrinking for smaller APKs
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    // Split APKs by ABI and screen density to reduce download size
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a"
+            universalApk false
+        }
+        density {
+            enable true
+        }
+    }
+    // Exclude unnecessary license/notice files and prefer modern JNI packaging
+    packagingOptions {
+        resources {
+            excludes += [
+                    "/META-INF/{AL2.0,LGPL2.1}",
+                    "META-INF/LICENSE*",
+                    "META-INF/NOTICE*",
+            ]
+        }
+        jniLibs {
+            useLegacyPackaging false
         }
     }
     compileOptions {
